@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesas - SaborGournet</title>
+  <div th:replace="~{fragments/navbar :: styles}"></div>
+  <style>
+    .mesa-disponible { border-left: 5px solid #28a745; }
+    .mesa-ocupada { border-left: 5px solid #dc3545; }
+    .mesa-reservada { border-left: 5px solid #ffc107; }
+    .mesa-mantenimiento { border-left: 5px solid #6c757d; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <div class="container">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle-fill"></i> <span th:text="${success}"></span>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card mb-4 mt-4">
+      <div class="card-body">
+        <div class="row align-items-center">
+          <div class="col">
+            <h4 class="mb-0"><i class="bi bi-grid-3x3-gap"></i> Gestión de Mesas</h4>
+            <small class="text-muted">Total: <span th:text="${mesas.totalElements}">0</span> mesas</small>
+          </div>
+          <div class="col-auto" sec:authorize="hasRole('ADMIN')">
+            <a class="btn btn-primary" th:href="@{/mesas/nuevo}">
+              <i class="bi bi-plus-circle"></i> Nueva Mesa
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-4" th:each="m : ${mesas.content}">
+        <div class="card h-100" 
+             th:classappend="${m.estado.name() == 'DISPONIBLE'} ? 'mesa-disponible' : 
+                            (${m.estado.name() == 'OCUPADA'} ? 'mesa-ocupada' : 
+                            (${m.estado.name() == 'RESERVADA'} ? 'mesa-reservada' : 'mesa-mantenimiento'))">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h5 class="card-title mb-1">
+                  <i class="bi bi-square-fill"></i> Mesa <span th:text="${m.numero}">1</span>
+                </h5>
+                <p class="text-muted mb-0">
+                  <i class="bi bi-people-fill"></i> <span th:text="${m.capacidad}">4</span> personas
+                </p>
+              </div>
+              <span class="badge rounded-pill" 
+                    th:classappend="${m.estado.name() == 'DISPONIBLE'} ? 'bg-success' : 
+                                   (${m.estado.name() == 'OCUPADA'} ? 'bg-danger' : 
+                                   (${m.estado.name() == 'RESERVADA'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                    th:text="${m.estado}">DISPONIBLE</span>
+            </div>
+            
+            <!-- Mostrar cliente asignado si existe -->
+            <div th:if="${m.cliente != null}" class="alert alert-info py-2 px-2 mb-3" style="font-size: 0.85rem;">
+              <strong><i class="bi bi-person-check"></i> Cliente asignado:</strong><br/>
+              <span th:text="${m.cliente.nombres + ' ' + m.cliente.apellidos}">Nombre</span><br/>
+              <strong>DNI:</strong> <span th:text="${m.cliente.dni}">DNI</span>
+            </div>
+            
+            <div class="d-grid gap-2">
+              <a class="btn btn-sm btn-outline-primary" th:href="@{'/mesas/' + ${m.id} + '/editar'}" sec:authorize="hasRole('ADMIN')">
+                <i class="bi bi-pencil"></i> Editar
+              </a>
+              <div th:if="${m.estado.name() == 'DISPONIBLE'}">
+                <a class="btn btn-sm btn-success w-100" th:href="@{'/mesas/' + ${m.id} + '/asignar'}">
+                  <i class="bi bi-check2-circle"></i> Asignar
+                </a>
+              </div>
+              <div th:if="${m.estado.name() == 'OCUPADA'}">
+                <form th:action="@{'/mesas/' + ${m.id} + '/liberar'}" method="post">
+                  <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                  <button type="submit" class="btn btn-sm btn-warning w-100">
+                    <i class="bi bi-unlock"></i> Liberar
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav th:if="${mesas.totalPages > 1}" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${mesas.first} ? 'disabled'">
+          <a class="page-link" th:href="@{/mesas(page=${mesas.number - 1})}">Anterior</a>
+        </li>
+        <li class="page-item active">
+          <span class="page-link" th:text="'Página ' + ${mesas.number + 1} + ' de ' + ${mesas.totalPages}"></span>
+        </li>
+        <li class="page-item" th:classappend="${mesas.last} ? 'disabled'">
+          <a class="page-link" th:href="@{/mesas(page=${mesas.number + 1})}">Siguiente</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div th:replace="~{fragments/navbar :: scripts}"></div>
+  <script>
+    // Auto-refresh cada 15 segundos
+    setTimeout(() => location.reload(), 15000);
+  </script>
+</body>
+</html>

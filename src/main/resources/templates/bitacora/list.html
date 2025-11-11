@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bitácora - SaborGournet</title>
+  <div th:replace="~{fragments/navbar :: styles}"></div>
+  <style>
+    .badge-action { padding: 0.5em 1em; border-radius: 20px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <div class="container-fluid">
+    <div class="card mb-4 mt-4">
+      <div class="card-body">
+        <h4 class="mb-0"><i class="bi bi-clock-history"></i> Registro de Auditoría</h4>
+        <small class="text-muted">Historial completo de acciones en el sistema - Total: <span th:text="${bitacoras.totalElements}">0</span> registros</small>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th><i class="bi bi-hash"></i> ID</th>
+                <th><i class="bi bi-calendar"></i> Fecha/Hora</th>
+                <th><i class="bi bi-person"></i> Usuario</th>
+                <th><i class="bi bi-folder"></i> Entidad</th>
+                <th><i class="bi bi-lightning"></i> Acción</th>
+                <th><i class="bi bi-file-text"></i> Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bitacoras.content}">
+                <td class="fw-bold" th:text="${b.id}">1</td>
+                <td>
+                  <i class="bi bi-clock text-primary"></i> 
+                  <span class="text-muted fst-italic">Timestamp automático</span>
+                </td>
+                <td>
+                  <i class="bi bi-person-circle text-info"></i> 
+                  <span th:text="${b.usuario != null ? b.usuario.correo : 'Sistema'}">admin@email.com</span>
+                </td>
+                <td><span class="badge bg-secondary" th:text="${b.entidad}">CLIENTE</span></td>
+                <td>
+                  <span class="badge badge-action"
+                        th:classappend="${b.accion == 'CREAR'} ? 'bg-success' : 
+                                       (${b.accion == 'EDITAR'} ? 'bg-primary' : 
+                                       (${b.accion == 'ELIMINAR'} ? 'bg-danger' : 'bg-info'))"
+                        th:text="${b.accion}">CREAR</span>
+                </td>
+                <td class="text-muted" th:text="${b.descripcion}">Descripción de la acción</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <nav th:if="${bitacoras.totalPages > 1}" class="mt-4">
+      <ul class="pagination justify-content-center">
+        <li class="page-item" th:classappend="${bitacoras.first} ? 'disabled'">
+          <a class="page-link" th:href="@{/bitacora(page=${bitacoras.number - 1})}">Anterior</a>
+        </li>
+        <li class="page-item active">
+          <span class="page-link" th:text="'Página ' + ${bitacoras.number + 1} + ' de ' + ${bitacoras.totalPages}"></span>
+        </li>
+        <li class="page-item" th:classappend="${bitacoras.last} ? 'disabled'">
+          <a class="page-link" th:href="@{/bitacora(page=${bitacoras.number + 1})}">Siguiente</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+</html>

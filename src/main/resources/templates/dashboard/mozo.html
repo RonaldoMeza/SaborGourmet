@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Mesero - SaborGournet</title>
+  <div th:replace="~{fragments/navbar :: styles}"></div>
+  <style>
+    .mesa-card { cursor: pointer; transition: transform 0.2s; border-radius: 12px; }
+    .mesa-card:hover { transform: scale(1.03); box-shadow: 0 5px 20px rgba(252, 128, 3, 0.2); }
+    .disponible { border-left: 5px solid #28a745; }
+    .ocupada { border-left: 5px solid #fc4003; }
+    .reservada { border-left: 5px solid #FFB600; }
+    .mantenimiento { border-left: 5px solid #6c757d; }
+    .stat-card { border-radius: 15px; }
+    .gradient-orange { background: linear-gradient(135deg, #FFB600 0%, #fc8003 100%); }
+    .gradient-red { background: linear-gradient(135deg, #fc8003 0%, #fc4003 100%); }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <div class="container-fluid mt-4">
+    <div class="row">
+      <!-- Panel de estadísticas -->
+      <div class="col-12 mb-4">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card text-white bg-success stat-card">
+              <div class="card-body">
+                <h5 class="card-title">Mesas Disponibles</h5>
+                <h2 class="display-4" th:text="${totalDisponibles}">0</h2>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card text-white gradient-red stat-card">
+              <div class="card-body">
+                <h5 class="card-title">Mesas Ocupadas</h5>
+                <h2 class="display-4" th:text="${totalOcupadas}">0</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista de mesas en tiempo real -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header gradient-orange text-white">
+            <h5 class="mb-0"><i class="bi bi-grid-3x3"></i> Estado de Mesas en Tiempo Real (RF3)</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4 col-sm-6" th:each="mesa : ${mesas}">
+                <div class="card mesa-card" 
+                     th:classappend="${mesa.estado.name() == 'DISPONIBLE'} ? 'disponible' : 
+                                     (${mesa.estado.name() == 'OCUPADA'} ? 'ocupada' : 
+                                     (${mesa.estado.name() == 'RESERVADA'} ? 'reservada' : 'mantenimiento'))">
+                  <div class="card-body">
+                    <h5 class="card-title">Mesa <span th:text="${mesa.numero}">1</span></h5>
+                    <p class="mb-1">
+                      <strong>Capacidad:</strong> <span th:text="${mesa.capacidad}">4</span> personas
+                    </p>
+                    <p class="mb-2">
+                      <span class="badge" 
+                            th:classappend="${mesa.estado.name() == 'DISPONIBLE'} ? 'bg-success' : 
+                                           (${mesa.estado.name() == 'OCUPADA'} ? 'bg-danger' : 
+                                           (${mesa.estado.name() == 'RESERVADA'} ? 'bg-warning' : 'bg-secondary'))"
+                            th:text="${mesa.estado}">DISPONIBLE</span>
+                    </p>
+                    <!-- Mostrar cliente asignado si existe -->
+                    <div th:if="${mesa.cliente != null}" class="alert alert-info py-2 px-2 mb-2" style="font-size: 0.85rem;">
+                      <strong><i class="bi bi-person-check"></i> Cliente:</strong><br/>
+                      <span th:text="${mesa.cliente.nombres + ' ' + mesa.cliente.apellidos}">Nombre</span><br/>
+                      <strong>DNI:</strong> <span th:text="${mesa.cliente.dni}">DNI</span>
+                    </div>
+                    <div th:if="${mesa.estado.name() == 'DISPONIBLE'}">
+                      <a th:href="@{'/mesas/' + ${mesa.id} + '/asignar'}" class="btn btn-sm btn-success w-100">
+                        ✓ Asignar Mesa (RF2)
+                      </a>
+                    </div>
+                    <div th:if="${mesa.estado.name() == 'OCUPADA'}">
+                      <form th:action="@{'/mesas/' + ${mesa.id} + '/liberar'}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-sm btn-warning w-100">
+                          🔓 Liberar Mesa (RF2)
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel lateral: Clientes recientes -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="bi bi-people"></i> Clientes Recientes (RF1)</h5>
+          </div>
+          <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+            <a th:href="@{/clientes/nuevo}" class="btn btn-primary w-100 mb-3">
+              + Registrar Nuevo Cliente
+            </a>
+            <div class="list-group">
+              <div class="list-group-item" th:each="cliente : ${clientes}">
+                <h6 class="mb-1" th:text="${cliente.nombres + ' ' + cliente.apellidos}">Nombre Cliente</h6>
+                <small class="text-muted" th:text="${cliente.telefono}">Teléfono</small>
+              </div>
+            </div>
+            <a th:href="@{/clientes}" class="btn btn-sm btn-outline-secondary w-100 mt-3">
+              Ver todos los clientes
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments/navbar :: scripts}"></div>
+  <script>
+    // Auto-refresh cada 30 segundos para ver estado actualizado
+    setTimeout(() => location.reload(), 30000);
+  </script>
+</body>
+</html>

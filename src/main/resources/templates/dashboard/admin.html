@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel Administrador - SaborGournet</title>
+  <div th:replace="~{fragments/navbar :: styles}"></div>
+  <style>
+    .stat-card { text-align: center; padding: 2rem; }
+    .stat-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .gradient-orange { background: linear-gradient(135deg, #FFB600 0%, #fc8003 100%); }
+    .gradient-red { background: linear-gradient(135deg, #fc8003 0%, #fc4003 100%); }
+  </style>
+</head>
+<body>
+  <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+  <div class="container-fluid mt-4 mb-4">
+
+    <!-- Acciones rápidas -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header gradient-orange text-white">
+            <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Acciones Rápidas</h5>
+          </div>
+          <div class="card-body">
+            <a th:href="@{/clientes/nuevo}" class="btn btn-primary me-2"><i class="bi bi-plus-circle"></i> Nuevo Cliente</a>
+            <a th:href="@{/mesas/nuevo}" class="btn btn-success me-2"><i class="bi bi-plus-circle"></i> Nueva Mesa</a>
+            <a th:href="@{/usuarios/nuevo}" class="btn btn-info me-2"><i class="bi bi-plus-circle"></i> Nuevo Usuario</a>
+            <a th:href="@{/bitacora}" class="btn btn-secondary"><i class="bi bi-journal-text"></i> Ver Bitácora</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h2 class="mb-4">Panel de Control - Administrador</h2>
+    
+    <!-- Tarjetas de estadísticas -->
+    <div class="row mb-4">
+      <div class="col-md-3">
+        <div class="card text-white gradient-orange">
+          <div class="card-body text-center">
+            <i class="bi bi-grid-3x3 stat-icon"></i>
+            <h5 class="card-title">Total Mesas</h5>
+            <h2 class="display-4" th:text="${totalMesas}">0</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white bg-success">
+          <div class="card-body text-center">
+            <i class="bi bi-check-circle stat-icon"></i>
+            <h5 class="card-title">Disponibles</h5>
+            <h2 class="display-4" th:text="${totalDisponibles}">0</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white gradient-red">
+          <div class="card-body text-center">
+            <i class="bi bi-exclamation-circle stat-icon"></i>
+            <h5 class="card-title">Ocupadas</h5>
+            <h2 class="display-4" th:text="${totalOcupadas}">0</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card text-white bg-info">
+          <div class="card-body text-center">
+            <i class="bi bi-people stat-icon"></i>
+            <h5 class="card-title">Total Clientes</h5>
+            <h2 class="display-4" th:text="${totalClientes}">0</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header gradient-orange text-white">
+            <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Gestión de Operaciones</h5>
+          </div>
+          <div class="card-body">
+            <div class="list-group">
+              <a th:href="@{/clientes}" class="list-group-item list-group-item-action">
+                <strong>RF1:</strong> Registrar y Consultar Clientes
+              </a>
+              <a th:href="@{/mesas}" class="list-group-item list-group-item-action">
+                <strong>RF2:</strong> Asignar y Liberar Mesas
+              </a>
+              <a th:href="@{/mesas}" class="list-group-item list-group-item-action">
+                <strong>RF3:</strong> Ver Mesas Disponibles en Tiempo Real
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header gradient-red text-white">
+            <h5 class="mb-0"><i class="bi bi-shield-lock"></i> Administración y Seguridad</h5>
+          </div>
+          <div class="card-body">
+            <div class="list-group">
+              <a th:href="@{/usuarios}" class="list-group-item list-group-item-action">
+                <strong>RF16:</strong> Crear Usuarios y Roles
+              </a>
+              <a th:href="@{/bitacora}" class="list-group-item list-group-item-action">
+                <strong>RF17:</strong> Registrar Acciones en Bitácora
+              </a>
+              <a th:href="@{/usuarios}" class="list-group-item list-group-item-action">
+                <strong>RF18:</strong> Restringir Accesos según Rol
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div th:replace="~{fragments/navbar :: scripts}"></div>
+</body>
+</html>

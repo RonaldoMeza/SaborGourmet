@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaborGournet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <div sec:authorize="hasRole('ADMIN')">
+    <script th:inline="javascript">window.location.href = '/dashboard/admin';</script>
+  </div>
+  <div sec:authorize="hasRole('MOZO')">
+    <script th:inline="javascript">window.location.href = '/dashboard/mozo';</script>
+  </div>
+  
+  <div class="container">
+    <div class="p-5 mb-4 bg-light rounded-3">
+      <div class="container-fluid py-5">
+        <h1 class="display-5 fw-bold">Bienvenido a SaborGournet</h1>
+        <p class="col-md-8 fs-4">Sistema de gestión de restaurante.</p>
+        
+        <div class="mt-4">
+          <a class="btn btn-primary btn-lg me-2" sec:authorize="hasAnyRole('ADMIN','MOZO')" th:href="@{/mesas}">Gestionar Mesas</a>
+          <a class="btn btn-success btn-lg me-2" sec:authorize="hasAnyRole('ADMIN','MOZO')" th:href="@{/clientes}">Gestionar Clientes</a>
+          <a class="btn btn-info btn-lg me-2" sec:authorize="hasRole('ADMIN')" th:href="@{/usuarios}">Usuarios</a>
+          <a class="btn btn-secondary btn-lg" sec:authorize="hasRole('ADMIN')" th:href="@{/bitacora}">Ver Bitácora</a>
+        </div>
+
+        <div class="mt-5" sec:authorize="hasAnyRole('ADMIN','MOZO')">
+          <h3>Funcionalidades disponibles</h3>
+          <div class="row">
+            <div class="col-md-6" sec:authorize="hasAnyRole('ADMIN','MOZO')">
+              <h5>🍽️ Gestión de Mesas</h5>
+              <ul>
+                <li>Visualizar mesas disponibles en tiempo real (RF3)</li>
+                <li>Asignar mesas a clientes (RF2)</li>
+                <li>Liberar mesas al finalizar servicio</li>
+                <li>Control de estados: Disponible, Ocupada, Reservada, Mantenimiento</li>
+              </ul>
+            </div>
+            <div class="col-md-6" sec:authorize="hasAnyRole('ADMIN','MOZO')">
+              <h5>👥 Gestión de Clientes</h5>
+              <ul>
+                <li>Registrar nuevos clientes (RF1)</li>
+                <li>Consultar y editar clientes (RF1)</li>
+                <li>Registro de clientes frecuentes</li>
+                <li>Atención rápida sin registro obligatorio</li>
+              </ul>
+            </div>
+          </div>
+          <div class="row mt-3" sec:authorize="hasRole('ADMIN')">
+            <div class="col-md-6">
+              <h5>🔐 Administración</h5>
+              <ul>
+                <li>Crear y gestionar usuarios (RF16)</li>
+                <li>Asignar roles: Admin, Mozo, Cocinero, Cajero</li>
+                <li>Control de accesos según rol (RF18)</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h5>📋 Auditoría</h5>
+              <ul>
+                <li>Bitácora de todas las acciones (RF17)</li>
+                <li>Registro de usuario, fecha/hora, entidad y acción</li>
+                <li>Trazabilidad completa del sistema</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

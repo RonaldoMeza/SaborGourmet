@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${clienteForm.id} == null ? 'Nuevo Cliente' : 'Editar Cliente'">Cliente - SaborGournet</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <style>
+    body { background: linear-gradient(135deg, #FFB600 0%, #fc8003 50%, #fc4003 100%); min-height: 100vh; }
+    .card { border: none; border-radius: 20px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+    .form-control:focus { border-color: #FFB600; box-shadow: 0 0 0 0.2rem rgba(255, 182, 0, 0.25); }
+    .btn-custom { background: linear-gradient(135deg, #FFB600 0%, #fc8003 100%); border: none; color: white; }
+    .btn-custom:hover { background: linear-gradient(135deg, #fc8003 0%, #fc4003 100%); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="card">
+          <div class="card-body p-5">
+            <div class="text-center mb-4">
+              <div class="mb-3">
+                <i class="bi bi-person-plus-fill" style="font-size: 3rem; color: #FFB600;"></i>
+              </div>
+              <h2 class="fw-bold" th:text="${clienteForm.id} == null ? 'Nuevo Cliente' : 'Editar Cliente'">Nuevo Cliente</h2>
+              <p class="text-muted">Complete los datos del cliente</p>
+            </div>
+
+            <form th:action="${clienteForm.id} == null ? @{/clientes} : @{'/clientes/' + ${clienteForm.id}}" 
+                  method="post" th:object="${clienteForm}">
+              
+              <div class="mb-4">
+                <label class="form-label fw-semibold"><i class="bi bi-card-text"></i> DNI</label>
+                <input type="text" class="form-control form-control-lg" th:field="*{dni}" 
+                       placeholder="Ej: 12345678" required>
+                <div class="text-danger small mt-1" th:errors="*{dni}"></div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <label class="form-label fw-semibold"><i class="bi bi-person"></i> Nombres</label>
+                  <input type="text" class="form-control form-control-lg" th:field="*{nombres}" 
+                         placeholder="Juan" required>
+                  <div class="text-danger small mt-1" th:errors="*{nombres}"></div>
+                </div>
+                <div class="col-md-6 mb-4">
+                  <label class="form-label fw-semibold"><i class="bi bi-person-badge"></i> Apellidos</label>
+                  <input type="text" class="form-control form-control-lg" th:field="*{apellidos}" 
+                         placeholder="Pérez" required>
+                  <div class="text-danger small mt-1" th:errors="*{apellidos}"></div>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold"><i class="bi bi-telephone"></i> Teléfono</label>
+                <input type="text" class="form-control form-control-lg" th:field="*{telefono}" 
+                       placeholder="999888777">
+                <div class="text-danger small mt-1" th:errors="*{telefono}"></div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold"><i class="bi bi-envelope"></i> Correo Electrónico</label>
+                <input type="email" class="form-control form-control-lg" th:field="*{correo}" 
+                       placeholder="cliente@email.com">
+                <div class="text-danger small mt-1" th:errors="*{correo}"></div>
+              </div>
+
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+              
+              <div class="d-grid gap-2 mt-4">
+                <button class="btn btn-primary btn-lg btn-custom" type="submit">
+                  <i class="bi bi-check-circle"></i> Guardar Cliente
+                </button>
+                <a class="btn btn-outline-secondary btn-lg" th:href="@{/clientes}">
+                  <i class="bi bi-x-circle"></i> Cancelar
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
